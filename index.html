@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Situatieschets aanrijding</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Situatieschets">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+/* VOICE: rustig, zakelijk gereedschap voor een gesprek aan de keukentafel; grote knoppen, weinig woorden.
+   IDEA: het verkeersongevalsformulier / schetsblad: wegdek, voertuigen van bovenaf, botspunt, handtekening.
+   PICTURE: de tekening zelf, groot en meteen bruikbaar; gereedschap ernaast.
+   COLOUR and TYPE: wit papier, grafiet-inkt, verkeersbord-blauw als enige accent; systeemletter (Helvetica/SF).
+   LAYOUT: liggend iPad: gereedschap links, schets rechts; staand: schets boven, gereedschap eronder. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#15181c);--pn:light-dark(#fff,#1e2228);--ink:light-dark(#15191f,#e8ebee);--mu:light-dark(#5a636e,#9ba4ae);--ln:light-dark(#d6dbe0,#343a43);--soft:light-dark(#f4f6f8,#262b32);--acc:#1f5fbf;--warn:light-dark(#fff3d6,#3a3020);--warnInk:light-dark(#6b4a00,#f3d38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.2}
+button:active{transform:translateY(1px)}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.danger{color:#c0262d;border-color:light-dark(#f0c4c6,#5a2a2d)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8fb3ee;outline-offset:1px}
+.top{display:flex;align-items:center;gap:14px;padding:8px max(14px,env(safe-area-inset-left));background:var(--pn);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.brand b{display:block;font-size:18px}.brand span{font-size:13px;color:var(--mu)}
+.steps{display:flex;gap:6px;margin-inline:auto;flex-wrap:wrap}
+.steps button{border-radius:999px;padding-inline:16px}
+.step{display:none}.step.on{display:block}
+#s1.on{display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px;padding:12px;height:calc(100dvh - 62px)}
+.tools{overflow:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
+.grp{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.grp h3{margin:0;font-size:13px;color:var(--mu);font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.file{position:relative;overflow:hidden;font-weight:600}
+.file input{position:absolute;inset:0;opacity:0;font-size:200px;cursor:pointer}
+.vbs{display:grid;grid-template-columns:1fr;gap:6px}.vb{justify-content:flex-start;font-size:15px}.vb svg{flex:none}
+.sw{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:3px solid var(--pn);box-shadow:0 0 0 1px var(--ln)}
+.sw.on{box-shadow:0 0 0 3px var(--acc)}
+.work{display:flex;flex-direction:column;gap:8px;min-height:0}
+.hint{font-size:14px;color:var(--mu);padding:2px 4px;min-height:22px}
+.hint b{color:var(--warnInk);background:var(--warn);padding:2px 6px;border-radius:6px;font-weight:600}
+.stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{width:100%;height:100%;max-height:100%;aspect-ratio:3/2;background:#dfe7d3;border-radius:12px;box-shadow:0 1px 0 var(--ln),0 6px 24px rgba(0,0,0,.08);touch-action:none;display:block}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;font-size:22px;padding:0;background:rgba(255,255,255,.92);color:#15191f}
+.sel{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:64px}
+.sel .mute{margin:0;color:var(--mu);font-size:14px}
+.selhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--c);color:var(--c);font-weight:800}
+.num{width:76px;min-height:40px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--ln);background:var(--soft);color:var(--ink)}
+.lbl{font-size:13px;color:var(--mu)}
+.cal{font-size:14px;color:var(--mu);display:flex;flex-direction:column;gap:6px}
+.cal strong{color:var(--ink)}
+/* stap 2 */
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(14px,3vw) 60px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:20px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f span{font-size:13px;color:var(--mu)}
+.f input,.f select,.f textarea,.vr input{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--soft);color:var(--ink);min-height:44px;width:100%}
+.f textarea{min-height:96px;resize:vertical}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.vr small{grid-column:2/4;color:var(--mu);margin-top:-4px}
+.decl{background:var(--soft);border-radius:10px;padding:12px;font-size:15px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.ck input{width:26px;height:26px;flex:none;margin:0}
+.pad{position:relative;border:2px dashed var(--ln);border-radius:12px;background:#fff;height:190px}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:10px}
+.pad .ph{position:absolute;left:14px;bottom:10px;color:#8a929b;font-size:13px;pointer-events:none}
+.pad .base{position:absolute;left:14px;right:14px;bottom:34px;border-top:1px solid #c5ccd4;pointer-events:none}
+.warnbox{background:var(--warn);color:var(--warnInk);border-radius:10px;padding:10px 12px;font-size:15px}
+.err{color:#c0262d;font-size:15px}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+/* stap 3 */
+#pages{display:flex;flex-direction:column;gap:16px;align-items:center}
+#pages canvas{width:min(100%,760px);height:auto;background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.14);border-radius:4px}
+.status{font-size:15px;min-height:22px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,14,20,.45);display:grid;place-items:center;z-index:9;padding:16px}
+.modal[hidden]{display:none}
+.box{background:var(--pn);border-radius:16px;padding:18px;width:min(460px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.box h3{margin:0;font-size:19px}.box p{margin:0;color:var(--mu);font-size:15px}
+.box input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--soft);color:var(--ink);min-height:48px}
+.box.wide{width:min(580px,100%);max-height:90dvh;overflow:auto}.res{display:flex;flex-direction:column;gap:6px}.res button{justify-content:flex-start;text-align:left}.res small{color:var(--mu);margin-left:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{font-size:14px;min-height:38px}
+@media(max-width:900px){
+ #s1.on{grid-template-columns:1fr;height:auto}
+ .work{order:-1}
+ .stage{flex:none}
+ #cv{height:auto}
+ .tools{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+ .cols{grid-template-columns:1fr}
+}
+@media(max-width:600px){.tools{grid-template-columns:1fr}.fr{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><b>Situatieschets</b><span>Botspositie en eindpositie · OAN</span></div>
+ <nav class="steps">
+  <button data-step="1" class="on">1 · Tekening</button>
+  <button data-step="2">2 · Gegevens en handtekening</button>
+  <button data-step="3">3 · Document</button>
+ </nav>
+ <button id="btnNew">Nieuw dossier</button>
+</header>
+<main>
+<section id="s1" class="step on">
+ <aside class="tools">
+  <div class="grp"><h3>Ondergrond</h3>
+   <button class="pri" id="btnGeo">Luchtfoto zoeken (PDOK)</button>
+   <label class="btn file" style="font-weight:400">Eigen screenshot inladen<input type="file" id="fPhoto" accept="image/*"></label>
+   <div class="cal" id="calBox"></div>
+   <div class="g2" id="tplBtns"></div>
+   <button id="btnRotTpl">Wegsituatie 90° draaien</button>
+  </div>
+  <div class="grp"><h3>Voertuig toevoegen</h3><div class="vbs" id="vehBtns"></div></div>
+  <div class="grp"><h3>Gereedschap</h3>
+   <div class="g3" id="toolBtns"></div>
+   <div class="row" id="penCols"></div>
+   <div class="g2"><button id="addImpact">Botspunt</button><button id="addNorth">Noordpijl</button></div>
+  </div>
+  <div class="grp"><div class="g2"><button id="btnUndo">Ongedaan maken</button><button id="btnFit">Beeld passend</button></div></div>
+ </aside>
+ <div class="work">
+  <div class="hint" id="hint"></div>
+  <div class="stage">
+   <svg id="cv" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg"><g id="vw"><g id="Lp"></g><g id="Ls"></g></g><g id="Lu"></g></svg>
+   <div class="zoom"><button id="zIn" aria-label="Inzoomen">+</button><button id="zOut" aria-label="Uitzoomen">−</button></div>
+  </div>
+  <div class="sel" id="sel"></div>
+ </div>
+</section>
+
+<section id="s2" class="step"><div class="wrap">
+ <div class="cols">
+  <div class="card"><h2>Gegevens</h2>
+   <div class="fr"><label class="f"><span>Dossiernummer</span><input data-f="dossier"></label>
+   <label class="f"><span>Datum ongeval</span><input type="date" data-f="datum"></label></div>
+   <div class="fr"><label class="f"><span>Tijdstip (ca.)</span><input type="time" data-f="tijd"></label>
+   <label class="f"><span>Locatie</span><input data-f="locatie" placeholder="Straat, plaats"></label></div>
+   <div class="fr"><label class="f"><span>Naam betrokkene</span><input data-f="naam" autocomplete="off"></label>
+   <label class="f"><span>Rol</span><select data-f="rol"><option>Bestuurder</option><option>Passagier</option><option>Getuige</option><option>Eigenaar / huurder</option><option>Anders</option></select></label></div>
+   <div class="fr"><label class="f"><span>Voertuig van betrokkene</span><select data-f="voertuig" id="fVeh"></select></label>
+   <label class="f"><span>Schets gemaakt</span><select data-f="wie"><option>Door betrokkene zelf</option><option>Door onderzoeker op aanwijzing van betrokkene</option></select></label></div>
+   <label class="f"><span>Bron luchtfoto (indien gebruikt)</span><input data-f="bron" placeholder="Bijv. PDOK Luchtfoto 2025"></label>
+   <label class="f"><span>Toelichting betrokkene</span><textarea data-f="toel" placeholder="Bijv. rijrichting, snelheid, wat er gebeurde"></textarea></label>
+   <label class="f"><span>Opgemaakt door</span><input data-f="door"></label>
+  </div>
+  <div class="card"><h2>Voertuigen</h2>
+   <div id="vehRows"></div>
+   <h2>Verklaring en handtekening</h2>
+   <div class="decl" id="declTxt"></div>
+   <label class="ck"><input type="checkbox" id="agree"><span>Ik ga akkoord met de schets en deze verklaring.</span></label>
+   <div class="warnbox" id="sigWarn" hidden></div>
+   <div><div class="row" style="justify-content:space-between"><b>Handtekening betrokkene</b><button id="clrP">Wissen</button></div>
+   <div class="pad"><canvas id="padP"></canvas><div class="base"></div><div class="ph">Teken hier met je vinger</div></div></div>
+   <div><div class="row" style="justify-content:space-between"><b>Handtekening onderzoeker <span class="lbl">(optioneel)</span></b><button id="clrO">Wissen</button></div>
+   <div class="pad"><canvas id="padO"></canvas><div class="base"></div><div class="ph">Teken hier</div></div></div>
+   <p class="lbl" style="margin:0">Laat als laatste ondertekenen: elke wijziging aan de schets of de gegevens wist de handtekeningen.</p>
+  </div>
+ </div>
+ <div class="err" id="err"></div>
+ <div class="actions"><button data-go="1">Terug naar tekening</button><button class="pri" data-go="3">Akkoord, maak document</button></div>
+</div></section>
+
+<section id="s3" class="step"><div class="wrap">
+ <div class="card" style="margin-bottom:16px">
+  <h2>Document versturen</h2>
+  <div class="row"><button class="pri" id="btnSave">PDF opslaan of mailen</button><button data-go="2">Terug</button><button id="btnNew2">Klaar, nieuw dossier</button></div>
+  <div class="status" id="status">Kies hierboven ‘PDF opslaan of mailen’. Kies daarna in het deelmenu van de iPad voor Mail.</div>
+ </div>
+ <div id="pages"></div>
+</div></section>
+</main>
+
+<div class="modal" id="geo" hidden><div class="box wide">
+ <h3>Luchtfoto zoeken</h3>
+ <p>Typ een adres, straat en plaats, postcode of coördinaten. Je kunt ook een Google Maps-link met coördinaten erin plakken.</p>
+ <form id="geoF" class="row"><input id="geoQ" style="flex:1" placeholder="Bijv. Helftheuvelweg 11 Den Bosch" autocomplete="off"><button class="pri">Zoek</button></form>
+ <label class="f"><span>Jaargang luchtfoto (kies bij voorkeur die van vóór het ongeval)</span><select id="geoY"></select></label>
+ <button id="geoSame" hidden>Huidige plek opnieuw laden met deze jaargang</button>
+ <div id="geoR" class="res"></div>
+ <p class="lbl" style="margin:0">Bron: PDOK / Beeldmateriaal Nederland, open data (CC-BY 4.0). Alleen Nederland.</p>
+ <div class="row" style="justify-content:flex-end"><button id="geoX">Sluiten</button></div>
+</div></div>
+<div class="modal" id="modal" hidden><div class="box"><h3 id="mT"></h3><p id="mP"></p><input id="mI"><div class="chips" id="mC"></div><div class="row" style="justify-content:flex-end"><button id="mNo">Annuleren</button><button id="mOk" class="pri">OK</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=(v,d=1)=>Number(v).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const VT={auto:{n:'Personenauto',L:4.5,W:1.8},bus:{n:'Bestelbus',L:5.9,W:2.0},vracht:{n:'Vrachtwagen',L:10,W:2.55},motor:{n:'Motor / scooter',L:2.1,W:0.8},fiets:{n:'Fiets',L:1.8,W:0.6}};
+const COLS=['#1f5fbf','#d62839','#1b9e5a','#e07b00','#7b3fbf','#0f8b8d'];
+const PEN=['#15191f','#ffffff','#d62839','#1f5fbf','#e07b00'];
+const TPL=[['leeg','Leeg (raster)'],['recht','Rechte weg'],['kruis','Kruispunt'],['tsplit','T-splitsing'],['roto','Rotonde'],['dubbel','2×2 rijstroken']];
+const TOOLS=[['move','Verplaats'],['pen','Pen'],['arrow','Pijl'],['text','Tekst'],['gum','Gum'],['cal','Schaal']];
+const blank=()=>({tpl:'kruis',tplRot:0,photo:null,cal:null,veh:[],items:[],strokes:[],view:{z:1.5,px:-300,py:-200},form:{dossier:'',datum:new Date().toISOString().slice(0,10),tijd:'',locatie:'',naam:'',rol:'Bestuurder',voertuig:'',wie:'Door betrokkene zelf',bron:'',toel:'',door:'E. Godding (OAN)'},sig:{p:null,o:null,pt:null,ot:null,key:null},agree:false});
+let st=blank(), photoSrc=null, photoImg=null, sel=null, tool='move', penC=PEN[0], hist=[], dl=null, pdf=null, pdfName='';
+const cv=$('#cv'), vw=$('#vw'), Lp=$('#Lp'), Ls=$('#Ls'), Lu=$('#Lu');
+
+/* ---------- opslag concept ---------- */
+const KEY='oan-schets-v1';
+function saveDraft(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function savePhoto(){try{photoSrc?localStorage.setItem(KEY+'-foto',photoSrc):localStorage.removeItem(KEY+'-foto')}catch(e){}}
+function loadDraft(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);st=Object.assign(blank(),o);st.form=Object.assign(blank().form,o.form||{});}photoSrc=localStorage.getItem(KEY+'-foto');}catch(e){}}
+
+/* ---------- geometrie ---------- */
+const S=()=>(st.tpl==='foto'&&st.photo&&st.cal)?st.photo.k/st.cal.mpp:20;
+const iz=()=>1/st.view.z;
+const vt=()=>`translate(${st.view.px} ${st.view.py}) scale(${st.view.z})`;
+function svgPt(cx,cy){const p=cv.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(cv.getScreenCTM().inverse())}
+const toW=p=>({x:(p.x-st.view.px)/st.view.z,y:(p.y-st.view.py)/st.view.z});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const vById=id=>st.veh.find(v=>v.id===id), iById=id=>st.items.find(i=>i.id===id);
+const fwd=r=>({x:Math.sin(r*Math.PI/180),y:-Math.cos(r*Math.PI/180)});
+
+/* ---------- voertuigvormen (voorkant = boven) ---------- */
+function shapeAt(t,c,l,w){const h=l/2,q=w/2,sw=Math.max(.6,w*.035),dk='rgba(0,0,0,.55)',gl='#d7e6f3';let s='';
+ const mir=(y,ml,mh)=>`<rect x="${-q-ml}" y="${y}" width="${ml}" height="${mh}" rx="${ml*.3}" fill="${c}" stroke="${dk}" stroke-width="${sw}"/><rect x="${q}" y="${y}" width="${ml}" height="${mh}" rx="${ml*.3}" fill="${c}" stroke="${dk}" stroke-width="${sw}"/>`;
+ const lights=`<rect x="${-q*.86}" y="${-h+l*.006}" width="${q*.5}" height="${l*.026}" rx="${l*.01}" fill="#fff6c2"/><rect x="${q*.36}" y="${-h+l*.006}" width="${q*.5}" height="${l*.026}" rx="${l*.01}" fill="#fff6c2"/>`;
+ if(t==='auto'){s=mir(-h+l*.27,l*.04,l*.055)+`<rect x="${-q}" y="${-h}" width="${w}" height="${l}" rx="${Math.min(q*.55,l*.12)}" fill="${c}" stroke="${dk}" stroke-width="${sw}"/>`
+  +`<path d="M${-q*.82} ${-h+l*.25}L${q*.82} ${-h+l*.25}L${q*.7} ${-h+l*.37}L${-q*.7} ${-h+l*.37}Z" fill="${gl}"/>`
+  +`<rect x="${-q*.7}" y="${-h+l*.39}" width="${q*1.4}" height="${l*.33}" rx="${q*.15}" fill="#fff" fill-opacity=".22"/>`
+  +`<path d="M${-q*.68} ${-h+l*.75}L${q*.68} ${-h+l*.75}L${q*.78} ${-h+l*.85}L${-q*.78} ${-h+l*.85}Z" fill="${gl}"/>`+lights}
+ else if(t==='bus'){s=mir(-h+l*.09,l*.035,l*.05)+`<rect x="${-q}" y="${-h}" width="${w}" height="${l}" rx="${q*.3}" fill="${c}" stroke="${dk}" stroke-width="${sw}"/>`
+  +`<path d="M${-q*.86} ${-h+l*.06}L${q*.86} ${-h+l*.06}L${q*.78} ${-h+l*.15}L${-q*.78} ${-h+l*.15}Z" fill="${gl}"/>`
+  +`<rect x="${-q*.84}" y="${-h+l*.27}" width="${q*1.68}" height="${l*.7}" rx="${q*.1}" fill="#fff" fill-opacity=".2" stroke="${dk}" stroke-opacity=".5" stroke-width="${sw}"/>`+lights}
+ else if(t==='vracht'){s=mir(-h+l*.05,l*.025,l*.035)+`<rect x="${-q}" y="${-h}" width="${w}" height="${l*.19}" rx="${q*.2}" fill="${c}" stroke="${dk}" stroke-width="${sw}"/>`
+  +`<path d="M${-q*.85} ${-h+l*.03}L${q*.85} ${-h+l*.03}L${q*.78} ${-h+l*.08}L${-q*.78} ${-h+l*.08}Z" fill="${gl}"/>`
+  +`<rect x="${-q}" y="${-h+l*.21}" width="${w}" height="${l*.79}" rx="${q*.08}" fill="${c}" stroke="${dk}" stroke-width="${sw}"/><rect x="${-q}" y="${-h+l*.21}" width="${w}" height="${l*.79}" rx="${q*.08}" fill="#fff" fill-opacity=".3"/>`+lights}
+ else if(t==='motor'){s=`<rect x="${-q*.3}" y="${-h}" width="${q*.6}" height="${l*.16}" rx="${q*.2}" fill="#222"/><ellipse cx="0" cy="${l*.03}" rx="${q}" ry="${h*.88}" fill="${c}" stroke="${dk}" stroke-width="${sw}"/>`
+  +`<rect x="${-q*.55}" y="${-h*.05}" width="${q*1.1}" height="${h*.55}" rx="${q*.3}" fill="#222" fill-opacity=".75"/><line x1="${-q*1.7}" y1="${-h+l*.24}" x2="${q*1.7}" y2="${-h+l*.24}" stroke="#222" stroke-width="${w*.18}" stroke-linecap="round"/>`}
+ else {s=`<rect x="${-q*.25}" y="${-h}" width="${q*.5}" height="${l*.32}" rx="${q*.25}" fill="#222"/><rect x="${-q*.25}" y="${h-l*.32}" width="${q*.5}" height="${l*.32}" rx="${q*.25}" fill="#222"/>`
+  +`<line x1="0" y1="${-h+l*.2}" x2="0" y2="${h-l*.25}" stroke="${c}" stroke-width="${q*.7}" stroke-linecap="round"/><line x1="${-q*1.6}" y1="${-h+l*.2}" x2="${q*1.6}" y2="${-h+l*.2}" stroke="#222" stroke-width="${q*.35}" stroke-linecap="round"/><ellipse cx="0" cy="${h*.2}" rx="${q*.45}" ry="${l*.06}" fill="#222"/>`}
+ return s}
+function vehSvg(v,which,exp){const p=v[which];if(!p)return'';const s=S(),l=v.L*s,w=v.W*s,z=iz();let body=shapeAt(v.type,v.color,l,w);
+ if(which==='e')body=`<g opacity=".4">${body}</g><rect x="${-w/2-3*z}" y="${-l/2-3*z}" width="${w+6*z}" height="${l+6*z}" rx="${Math.min(w/2,8*z)}" fill="none" stroke="${v.color}" stroke-width="${2.5*z}" stroke-dasharray="${8*z} ${5*z}"/>`;
+ return `<g ${exp?'':`data-h="v:${v.id}:${which}"`} transform="translate(${p.x} ${p.y}) rotate(${p.r})">${body}<rect x="${-w/2}" y="${-l/2}" width="${w}" height="${l}" fill="transparent"/></g>`}
+function labelSvg(v,which){const p=v[which];if(!p)return'';const s=S(),l=v.L*s,z=iz(),r=13*z;let x=p.x,y=p.y;
+ if(l<70*z){const f=fwd(p.r+90);x+=f.x*(v.W*s/2+r+6*z);y+=f.y*(v.W*s/2+r+6*z)}
+ const t=v.letter+(which==='e'?'′':'');
+ return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${v.color}" stroke-width="${3*z}" ${which==='e'?`stroke-dasharray="${4*z} ${3*z}"`:''}/><text x="${x}" y="${y+5*z}" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${(which==='e'?13:15)*z}" fill="${v.color}">${esc(t)}</text></g>`}
+function head(x1,y1,x2,y2,sz,c){const a=Math.atan2(y2-y1,x2-x1),b=.45;return `<polygon points="${x2},${y2} ${x2-sz*Math.cos(a-b)},${y2-sz*Math.sin(a-b)} ${x2-sz*Math.cos(a+b)},${y2-sz*Math.sin(a+b)}" fill="${c}"/>`}
+
+/* ---------- wegsituaties ---------- */
+function tplSvg(){const t=st.tpl,A='#80858c';if(t==='foto')return'';
+ if(t==='leeg'){let g=`<rect x="-1400" y="-1400" width="4000" height="3600" fill="#fff"/>`;for(let i=-1400;i<=2600;i+=40){const m=i%200===0;g+=`<line x1="${i}" y1="-1400" x2="${i}" y2="2200" stroke="${m?'#cfd5dd':'#e8ebef'}" stroke-width="${m?1.5:1}"/>`}for(let i=-1400;i<=2200;i+=40){const m=i%200===0;g+=`<line x1="-1400" y1="${i}" x2="2600" y2="${i}" stroke="${m?'#cfd5dd':'#e8ebef'}" stroke-width="${m?1.5:1}"/>`}return g}
+ const L=(x1,y1,x2,y2,d)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="${d?3:2.5}" ${d?'stroke-dasharray="30 30"':''}/>`;
+ const H=(y,w)=>`<rect x="-1400" y="${y}" width="4000" height="${w}" fill="${A}"/>`, V=(x,w,y1=-1400,y2=2200)=>`<rect x="${x}" y="${y1}" width="${w}" height="${y2-y1}" fill="${A}"/>`;
+ let g=`<rect x="-1400" y="-1400" width="4000" height="3600" fill="#dfe7d3"/>`;
+ const aH=[[-1400,530],[670,2600]],aV=[[-1400,330],[470,2200]];
+ if(t==='recht')g+=H(336,128)+L(-1400,342,2600,342)+L(-1400,458,2600,458)+L(-1400,400,2600,400,1);
+ if(t==='kruis'){g+=H(336,128)+V(536,128);aH.forEach(([a,b])=>g+=L(a,342,b,342)+L(a,458,b,458)+L(a,400,b,400,1));aV.forEach(([a,b])=>g+=L(542,a,542,b)+L(658,a,658,b)+L(600,a,600,b,1))}
+ if(t==='tsplit'){g+=H(336,128)+V(536,128,-1400,400)+L(-1400,458,2600,458)+L(-1400,400,2600,400,1);aH.forEach(([a,b])=>g+=L(a,342,b,342));g+=L(542,-1400,542,330)+L(658,-1400,658,330)+L(600,-1400,600,330,1)}
+ if(t==='roto'){g+=H(336,128)+V(536,128)+`<circle cx="600" cy="400" r="178" fill="${A}"/><circle cx="600" cy="400" r="92" fill="#b9cf9f" stroke="#fff" stroke-width="4"/>`;
+  [[-1400,410],[790,2600]].forEach(([a,b])=>g+=L(a,342,b,342)+L(a,458,b,458)+L(a,400,b,400,1));[[-1400,210],[590,2200]].forEach(([a,b])=>g+=L(542,a,542,b)+L(658,a,658,b)+L(600,a,600,b,1))}
+ if(t==='dubbel')g+=H(250,140)+H(410,140)+L(-1400,256,2600,256)+L(-1400,384,2600,384)+L(-1400,416,2600,416)+L(-1400,544,2600,544)+L(-1400,320,2600,320,1)+L(-1400,480,2600,480,1);
+ return `<g transform="rotate(${st.tplRot} 600 400)">${g}</g>`}
+
+/* ---------- scène ---------- */
+const pathD=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+function itemSvg(it,exp){const h=exp?'':`data-h="i:${it.id}"`,k=it.s||1;
+ if(it.kind==='impact'){let pts=[];for(let i=0;i<16;i++){const r=(i%2?8:19)*k,a=i*Math.PI/8;pts.push((it.x+r*Math.sin(a)).toFixed(1)+','+(it.y-r*Math.cos(a)).toFixed(1))}return `<g ${h}><polygon points="${pts.join(' ')}" fill="#e11d2e" stroke="#fff" stroke-width="${2*k}"/><circle cx="${it.x}" cy="${it.y}" r="${24*k}" fill="transparent"/></g>`}
+ if(it.kind==='text')return `<text ${h} x="${it.x}" y="${it.y}" transform="rotate(${it.r||0} ${it.x} ${it.y})" text-anchor="middle" dominant-baseline="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="${22*k}" fill="#15191f" stroke="#fff" stroke-width="${5*k}" paint-order="stroke" stroke-linejoin="round">${esc(it.text)}</text>`;
+ if(it.kind==='north')return `<g ${h} transform="translate(${it.x} ${it.y}) rotate(${it.r||0}) scale(${k})"><circle r="30" fill="#fff" fill-opacity=".9" stroke="#15191f" stroke-width="1.5"/><polygon points="0,-24 9,10 0,4 -9,10" fill="#15191f"/><text x="0" y="24" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="13" fill="#15191f">N</text></g>`;
+ if(it.kind==='arrow'){const len=Math.hypot(it.x2-it.x,it.y2-it.y),hs=18*k,ex=it.x2-(it.x2-it.x)/len*hs*.6||it.x2,ey=it.y2-(it.y2-it.y)/len*hs*.6||it.y2;
+  return `<g ${h}><line x1="${it.x}" y1="${it.y}" x2="${ex}" y2="${ey}" stroke="${it.c}" stroke-width="${5*k}" stroke-linecap="round"/>${head(it.x,it.y,it.x2,it.y2,hs,it.c)}${exp?'':`<line x1="${it.x}" y1="${it.y}" x2="${it.x2}" y2="${it.y2}" stroke="transparent" stroke-width="${30*k}"/>`}</g>`}
+ return''}
+function scene(exp){let o=tplSvg();const z=iz();
+ for(const s of st.strokes){o+=`<path d="${pathD(s.pts)}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"/>`;if(!exp)o+=`<path data-h="s:${s.id}" d="${pathD(s.pts)}" fill="none" stroke="transparent" stroke-width="${Math.max(s.w,26*z)}"/>`}
+ for(const v of st.veh)if(v.e){const a=v.b,b=v.e,d=Math.hypot(b.x-a.x,b.y-a.y);if(d>30*z){const ux=(b.x-a.x)/d,uy=(b.y-a.y)/d,ex=b.x-ux*20*z,ey=b.y-uy*20*z;o+=`<line x1="${a.x}" y1="${a.y}" x2="${ex}" y2="${ey}" stroke="${v.color}" stroke-width="${2.5*z}" stroke-dasharray="${9*z} ${6*z}"/>`+head(a.x,a.y,ex,ey,14*z,v.color)}}
+ for(const v of st.veh)o+=vehSvg(v,'e',exp);
+ for(const v of st.veh)o+=vehSvg(v,'b',exp);
+ for(const it of st.items)o+=itemSvg(it,exp);
+ for(const v of st.veh)o+=labelSvg(v,'e')+labelSvg(v,'b');
+ if(!exp){
+  if(st.cal&&st.cal.x1!=null&&st.tpl==='foto'){const c=st.cal;o+=`<g pointer-events="none"><line x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="#ff9f1a" stroke-width="${3*z}" stroke-dasharray="${6*z} ${4*z}"/><circle cx="${c.x1}" cy="${c.y1}" r="${5*z}" fill="#ff9f1a"/><circle cx="${c.x2}" cy="${c.y2}" r="${5*z}" fill="#ff9f1a"/><text x="${(c.x1+c.x2)/2}" y="${(c.y1+c.y2)/2-10*z}" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="${14*z}" fill="#15191f" stroke="#fff" stroke-width="${4*z}" paint-order="stroke">${nl(c.m,1)} m</text></g>`}
+  if(drag&&drag.kind==='cal')o+=`<line x1="${drag.x1}" y1="${drag.y1}" x2="${drag.x2}" y2="${drag.y2}" stroke="#ff9f1a" stroke-width="${4*z}" pointer-events="none"/>`;
+  o+=selSvg()}
+ return o}
+function selSvg(){if(!sel)return'';const z=iz();
+ if(sel.t==='v'){const v=vById(sel.id),p=v&&v[sel.w];if(!p)return'';const s=S(),l=v.L*s,w=v.W*s,hd=l/2+30*z;
+  return `<g transform="translate(${p.x} ${p.y}) rotate(${p.r})"><rect x="${-w/2-7*z}" y="${-l/2-7*z}" width="${w+14*z}" height="${l+14*z}" rx="${6*z}" fill="none" stroke="#1f5fbf" stroke-width="${2*z}" stroke-dasharray="${6*z} ${4*z}" pointer-events="none"/><line x1="0" y1="${-l/2-7*z}" x2="0" y2="${-hd}" stroke="#1f5fbf" stroke-width="${2*z}"/><g data-h="rot"><circle cx="0" cy="${-hd}" r="${26*z}" fill="transparent"/><circle cx="0" cy="${-hd}" r="${11*z}" fill="#1f5fbf" stroke="#fff" stroke-width="${3*z}"/><path d="M${-5*z} ${-hd}a${5*z} ${5*z} 0 1 1 ${5*z} ${5*z}" fill="none" stroke="#fff" stroke-width="${1.8*z}"/></g></g>`}
+ const it=iById(sel.id);if(!it)return'';
+ if(it.kind==='arrow')return ['p1','p2'].map(k=>{const x=k==='p1'?it.x:it.x2,y=k==='p1'?it.y:it.y2;return `<g data-h="${k}"><circle cx="${x}" cy="${y}" r="${24*z}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${9*z}" fill="#fff" stroke="#1f5fbf" stroke-width="${3*z}"/></g>`}).join('');
+ return `<circle cx="${it.x}" cy="${it.y}" r="${34*(it.s||1)}" fill="none" stroke="#1f5fbf" stroke-width="${2*z}" stroke-dasharray="${6*z} ${4*z}" pointer-events="none"/>`}
+function ui(){const per=S()*st.view.z;let N=1;for(const n of [0.5,1,2,5,10,20,50,100,200])if(n*per<=190)N=n;const len=N*per,unk=st.tpl==='foto'&&!st.cal;
+ let o=`<g transform="translate(18 748)" pointer-events="none"><rect x="0" y="0" width="${len+(unk?210:84)}" height="36" rx="6" fill="#fff" fill-opacity=".88"/>`;
+ for(let i=0;i<4;i++)o+=`<rect x="${10+i*len/4}" y="14" width="${len/4}" height="8" fill="${i%2?'#fff':'#15191f'}" stroke="#15191f" stroke-width="1"/>`;
+ return o+`<text x="${len+18}" y="23" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#15191f">${unk?'schaal nog niet ingesteld':nl(N,N<1?1:0)+' m'}</text></g>`}
+
+/* ---------- renderen ---------- */
+let raf=0;
+function render(){Ls.innerHTML=scene(false);Lu.innerHTML=ui();vw.setAttribute('transform',vt());updDist()}
+const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
+function renderPhoto(){const p=st.photo;Lp.innerHTML=(st.tpl==='foto'&&p&&photoSrc)?`<image href="${photoSrc}" x="${p.x}" y="${p.y}" width="${p.w*p.k}" height="${p.h*p.k}" preserveAspectRatio="none"/>`:'';cv.style.background=st.tpl==='leeg'?'#fff':(st.tpl==='foto'?'#cfd3d8':'#dfe7d3')}
+function renderAll(){renderPhoto();render();renderTools();renderSel()}
+function renderTools(){
+ $('#tplBtns').innerHTML=TPL.map(([k,n])=>`<button data-tpl="${k}" class="${st.tpl===k?'on':''}">${n}</button>`).join('')+(st.photo&&photoSrc?`<button data-tpl="foto" class="${st.tpl==='foto'?'on':''}">Luchtfoto</button>`:'');
+ $('#toolBtns').innerHTML=TOOLS.map(([k,n])=>`<button data-tool="${k}" class="${tool===k?'on':''}" ${k==='cal'&&!(st.tpl==='foto'&&st.photo)?'disabled style="opacity:.45"':''}>${n}</button>`).join('');
+ $('#penCols').innerHTML=PEN.map(c=>`<button class="sw ${penC===c?'on':''}" data-pen="${c}" style="background:${c}" aria-label="Kleur"></button>`).join('')+`<span class="lbl">kleur pen en pijl</span>`;
+ $('#btnRotTpl').style.display=(st.tpl==='foto'||st.tpl==='leeg')?'none':'';
+ const cb=$('#calBox');
+ if(st.photo&&photoSrc&&st.tpl==='foto')cb.innerHTML=st.cal&&st.cal.auto?`<span>PDOK-luchtfoto ${esc(layerName(st.photo.geo.layer))}. Schaal: <strong>automatisch exact</strong>. Voertuigen staan op ware grootte.</span><div class="g2"><button data-a="recenter">Uitsnede naar midden van beeld</button><button data-a="delfoto" class="danger">Foto verwijderen</button></div>`:st.cal?`<span>Schaal: <strong>ingesteld</strong> (ijklijn ${nl(st.cal.m,1)} m). Voertuigen staan op ware grootte.</span><div class="g2"><button data-a="cal">Opnieuw ijken</button><button data-a="delfoto" class="danger">Foto verwijderen</button></div>`
+  :`<span><strong>Schaal nog niet ingesteld.</strong> Trek een lijn over iets met een bekende lengte.</span><div class="g2"><button data-a="cal" class="pri">Schaal instellen</button><button data-a="delfoto" class="danger">Foto verwijderen</button></div>`;
+ else cb.innerHTML='';
+ const H={move:'Sleep een voertuig of symbool. Draai een voertuig met het blauwe bolletje. Eén vinger op de ondergrond: schuiven. Twee vingers: zoomen.',pen:'Teken met je vinger, bijvoorbeeld een fietspad, stoeprand of obstakel.',arrow:'Trek een pijl, bijvoorbeeld de rijrichting vóór de aanrijding.',text:'Tik waar de tekst moet komen, bijvoorbeeld een straatnaam.',gum:'Tik op een lijn, pijl, tekst of symbool om het te verwijderen.',cal:'Trek een lijn over iets met een bekende lengte op de foto, bijvoorbeeld de breedte van een rijstrook of de lengte van een parkeervak.'};
+ $('#hint').innerHTML=(st.tpl==='foto'&&!st.cal&&tool!=='cal'?'<b>Schaal niet ingesteld: voertuigen nog niet op maat</b> ':'')+esc(H[tool]);
+}
+function vehThumb(t){const d=VT[t],l=30,w=Math.max(30*d.W/d.L,6);return `<svg width="40" height="24" viewBox="-20 -12 40 24"><g transform="rotate(90)">${shapeAt(t,'#1f5fbf',l,w)}</g></svg>`}
+$('#vehBtns').innerHTML=Object.entries(VT).map(([k,d])=>`<button class="vb" data-veh="${k}">${vehThumb(k)}${d.n}</button>`).join('');
+
+function renderSel(){const el=$('#sel');
+ if(!sel){el.innerHTML=`<p class="mute">Tik op een voertuig of symbool om het te selecteren. Per voertuig geef je de botspositie (volle kleur) en de eindpositie (gestippeld) aan.</p>`;return}
+ const rot=`<span class="lbl">Draaien</span><button data-a="r:-15">↺ 15°</button><button data-a="r:-1">↺ 1°</button><button data-a="r:1">↻ 1°</button><button data-a="r:15">↻ 15°</button>`;
+ if(sel.t==='v'){const v=vById(sel.id);if(!v){sel=null;return renderSel()}
+  el.innerHTML=`<div class="selhead"><span class="chip" style="--c:${v.color}">${esc(v.letter)}</span><b>${esc(VT[v.type].n)}</b>
+   <div class="row"><button data-a="pb" class="${sel.w==='b'?'on':''}">Botspositie</button><button data-a="pe" class="${sel.w==='e'?'on':''}">${v.e?'Eindpositie':'Eindpositie aangeven'}</button></div><span class="lbl" id="dist"></span></div>
+   <div class="row">${rot}</div>
+   <div class="row"><span class="lbl">Maat</span><input class="num" type="number" step="0.1" min="0.3" data-a="L" value="${v.L}" aria-label="Lengte in meter"><span class="lbl">m lang</span><input class="num" type="number" step="0.05" min="0.2" data-a="W" value="${v.W}" aria-label="Breedte in meter"><span class="lbl">m breed</span>
+   ${COLS.map(c=>`<button class="sw ${v.color===c?'on':''}" data-a="c:${c}" style="background:${c}" aria-label="Kleur"></button>`).join('')}</div>
+   <div class="row">${v.e?'<button data-a="edel">Eindpositie verwijderen</button>':''}<button data-a="del" class="danger">Voertuig verwijderen</button></div>`;updDist();return}
+ const it=iById(sel.id);if(!it){sel=null;return renderSel()}
+ const nm={impact:'Botspunt',text:'Tekst',north:'Noordpijl',arrow:'Pijl'}[it.kind];
+ el.innerHTML=`<div class="selhead"><b>${nm}</b>${it.kind==='text'?`<button data-a="edit">Tekst wijzigen</button>`:''}<button data-a="del" class="danger">Verwijderen</button></div>${it.kind==='text'||it.kind==='north'?`<div class="row">${rot}</div>`:''}`}
+function updDist(){const d=$('#dist');if(!d||!sel||sel.t!=='v')return;const v=vById(sel.id);d.textContent=v&&v.e?`Verplaatsing ca. ${nl(Math.hypot(v.e.x-v.b.x,v.e.y-v.b.y)/S(),1)} m`:''}
+
+/* ---------- acties ---------- */
+const core=()=>({tpl:st.tpl,tplRot:st.tplRot,photo:st.photo,cal:st.cal,veh:st.veh,items:st.items,strokes:st.strokes,view:st.view});
+function snap(){hist.push(JSON.stringify(core()));if(hist.length>60)hist.shift()}
+function undo(){if(!hist.length)return;Object.assign(st,JSON.parse(hist.pop()));sel=null;renderAll();saveDraft()}
+function changed(){render();saveDraft()}
+function center(){return toW({x:600,y:400})}
+function addVeh(t){snap();const used=st.veh.map(v=>v.letter);const letter='ABCDEFGHJK'.split('').find(l=>!used.includes(l))||'X';const i=st.veh.length,c=center(),d=VT[t];
+ const v={id:uid(),type:t,letter,color:COLS[i%COLS.length],L:d.L,W:d.W,plate:'',drv:'',b:{x:c.x+(i%2?60:-60)*iz(),y:c.y+(i%2?-40:40)*iz(),r:i%2?270:90},e:null};
+ st.veh.push(v);sel={t:'v',id:v.id,w:'b'};setTool('move');renderSel();changed()}
+function addItem(kind){snap();const c=kind==='north'?toW({x:1130,y:72}):center();const it={id:uid(),kind,x:c.x,y:c.y,r:0,s:iz()};st.items.push(it);sel={t:'i',id:it.id};setTool('move');renderSel();changed()}
+function setTool(t){tool=t;if(t!=='move'&&t!=='gum')sel=sel;renderTools()}
+function ensureE(v){if(v.e)return;const s=S(),f=fwd(v.b.r),d=v.L*s*1.15;v.e={x:v.b.x+f.x*d,y:v.b.y+f.y*d,r:(v.b.r+25)%360}}
+function selAct(a,val){
+ if(sel&&sel.t==='v'){const v=vById(sel.id);if(!v)return;
+  if(a==='pb'){sel.w='b'}
+  else if(a==='pe'){if(!v.e){snap();ensureE(v)}sel.w='e'}
+  else if(a.startsWith('r:')){snap();const p=v[sel.w];p.r=((p.r+ +a.slice(2))%360+360)%360}
+  else if(a.startsWith('c:')){snap();v.color=a.slice(2)}
+  else if(a==='L'||a==='W'){const n=parseFloat(String(val).replace(',','.'));if(n>0.1&&n<30){snap();v[a]=n}changed();return}
+  else if(a==='edel'){snap();v.e=null;sel.w='b'}
+  else if(a==='del'){snap();st.veh=st.veh.filter(x=>x!==v);sel=null}
+  renderSel();changed();return}
+ if(sel&&sel.t==='i'){const it=iById(sel.id);if(!it)return;
+  if(a.startsWith('r:')){snap();it.r=(((it.r||0)+ +a.slice(2))%360+360)%360}
+  else if(a==='del'){snap();st.items=st.items.filter(x=>x!==it);sel=null}
+  else if(a==='edit'){ask({t:'Tekst wijzigen',v:it.text}).then(r=>{if(r){snap();it.text=r;changed()}});return}
+  renderSel();changed()}}
+$('#sel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;selAct(b.dataset.a)});
+$('#sel').addEventListener('change',e=>{const b=e.target.closest('input[data-a]');if(b)selAct(b.dataset.a,b.value)});
+$('.tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tpl){if(b.dataset.tpl!==st.tpl){snap();st.tpl=b.dataset.tpl;if(tool==='cal')tool='move'}renderAll();saveDraft()}
+ else if(b.dataset.veh)addVeh(b.dataset.veh);
+ else if(b.dataset.tool){setTool(b.dataset.tool)}
+ else if(b.dataset.pen){penC=b.dataset.pen;renderTools()}
+ else if(b.dataset.a==='cal')setTool('cal');
+ else if(b.dataset.a==='recenter'){const c=center(),g=st.photo.geo,px=(c.x-st.photo.x)/st.photo.k,py=(c.y-st.photo.y)/st.photo.k,ll=toLL(g.minx+px*g.res,g.maxy-py*g.res);loadAerial(ll.lat,ll.lon,g.layer,true)}
+ else if(b.dataset.a==='delfoto')ask({t:'Luchtfoto verwijderen?',p:'De foto en de schaal worden verwijderd. Voertuigen blijven staan.',noInput:1}).then(r=>{if(r===null)return;photoSrc=photoImg=null;st.photo=st.cal=null;st.tpl='kruis';hist=[];savePhoto();renderAll();saveDraft()});
+});
+$('#btnRotTpl').onclick=()=>{snap();st.tplRot=(st.tplRot+90)%360;changed()};
+$('#addImpact').onclick=()=>addItem('impact');$('#addNorth').onclick=()=>addItem('north');
+$('#btnUndo').onclick=undo;
+$('#btnFit').onclick=()=>{st.view=st.tpl==='foto'?{z:1,px:0,py:0}:{z:1.5,px:-300,py:-200};changed()};
+function zoomBy(f){const z=Math.min(10,Math.max(.3,st.view.z*f)),c=center();st.view={z,px:600-c.x*z,py:400-c.y*z};changed()}
+$('#zIn').onclick=()=>zoomBy(1.3);$('#zOut').onclick=()=>zoomBy(1/1.3);
+
+/* ---------- luchtfoto ---------- */
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+$('#fPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const url=URL.createObjectURL(f),img=await loadImg(url),mx=2600,sc=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+  photoSrc=c.toDataURL('image/jpeg',.88);photoImg=await loadImg(photoSrc);const k=Math.min(1200/w,800/h);
+  st.photo={w,h,k,x:(1200-w*k)/2,y:(800-h*k)/2,id:Date.now()+'-'+w+'x'+h};st.cal=null;st.tpl='foto';st.view={z:1,px:0,py:0};hist=[];sel=null;tool='cal';
+  savePhoto();renderAll();saveDraft()}catch(err){ask({t:'Foto niet geladen',p:'Deze afbeelding kon niet worden geopend. Probeer een JPG of PNG (bijv. een schermafbeelding van de luchtfoto).',noInput:1})}});
+
+/* ---------- PDOK luchtfoto ---------- */
+const LAYERS=[['Actueel_orthoHR','Nieuwste (8 cm)'],['2026_orthoHR','2026 (8 cm)'],['2025_orthoHR','2025 (8 cm)'],['2024_orthoHR','2024 (8 cm)'],['2023_orthoHR','2023 (8 cm)'],['2022_orthoHR','2022 (8 cm)'],['2021_orthoHR','2021 (8 cm)'],['Actueel_ortho25','Nieuwste landsdekkend (25 cm)'],['2020_ortho25','2020 (25 cm)'],['2019_ortho25','2019 (25 cm)'],['2018_ortho25','2018 (25 cm)']];
+const layerName=l=>(LAYERS.find(x=>x[0]===l)||[l,l])[1];
+const R=6378137,toM=(lat,lon)=>({x:R*lon*Math.PI/180,y:R*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))}),toLL=(x,y)=>({lon:x/R*180/Math.PI,lat:(2*Math.atan(Math.exp(y/R))-Math.PI/2)*180/Math.PI});
+$('#geoY').innerHTML=LAYERS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+function loadCors(url){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res({i,cors:true});i.onerror=()=>{const j=new Image();j.onload=()=>res({i:j,cors:false});j.onerror=rej;j.src=url};i.src=url})}
+async function loadAerial(lat,lon,layer,keepGeo){const G=240,WP=2400,HP=1600,c=Math.cos(lat*Math.PI/180),wm=G/c,hm=wm*HP/WP,m=toM(lat,lon),bb=[m.x-wm/2,m.y-hm/2,m.x+wm/2,m.y+hm/2];
+ const url=`https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${encodeURIComponent(layer)}&STYLES=&CRS=EPSG:3857&BBOX=${bb.map(v=>v.toFixed(2)).join(',')}&WIDTH=${WP}&HEIGHT=${HP}&FORMAT=image/jpeg`;
+ $('#hint').textContent='Luchtfoto wordt geladen…';
+ let r;try{r=await loadCors(url)}catch(e){$('#hint').textContent='';await ask({t:'Luchtfoto niet geladen',p:'PDOK gaf geen beeld terug. Controleer de internetverbinding, kies een andere jaargang of gebruik een eigen screenshot.',noInput:1});return false}
+ if(r.cors){const cc=document.createElement('canvas');cc.width=WP;cc.height=HP;cc.getContext('2d').drawImage(r.i,0,0,WP,HP);try{photoSrc=cc.toDataURL('image/jpeg',.9)}catch(_){photoSrc=url}}else photoSrc=url;
+ photoImg=r.i;const k=.5;let x=0,y=0;
+ if(keepGeo&&st.photo&&st.photo.geo){const g=st.photo.geo;x=st.photo.x+(bb[0]-g.minx)/g.res*st.photo.k;y=st.photo.y+(g.maxy-bb[3])/g.res*st.photo.k}else{snap();st.view={z:3,px:-1200,py:-800};hist=[]}
+ st.photo={w:WP,h:HP,k,x,y,id:'pdok-'+layer+'-'+lat.toFixed(6)+','+lon.toFixed(6),geo:{minx:bb[0],maxy:bb[3],res:wm/WP,lat,lon,layer}};st.cal={mpp:G/WP,auto:true};st.tpl='foto';
+ st.form.bron=`PDOK / Beeldmateriaal Nederland, ${layerName(layer)}, CC-BY 4.0`;
+ if(!st.items.some(i=>i.kind==='north'))st.items.push({id:uid(),kind:'north',x:(1130-st.view.px)/st.view.z,y:(72-st.view.py)/st.view.z,r:0,s:iz()});
+ if(tool==='cal')tool='move';savePhoto();renderAll();saveDraft();
+ if(!r.cors)ask({t:'Let op',p:'De luchtfoto is zichtbaar, maar kan in deze omgeving niet in de PDF worden opgenomen. Maak in dat geval een screenshot en laad die in.',noInput:1});return true}
+function parseLL(q){let m=q.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||q.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||q.match(/(?:^|[^\d.])(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/);if(!m)return null;let lat=+m[1],lon=+m[2];if(lat<lon){[lat,lon]=[lon,lat]}return(lat>50&&lat<54&&lon>3&&lon<7.5)?{lat,lon}:null}
+async function geoSearch(q){const ll=parseLL(q);if(ll)return[{n:`Coördinaten ${ll.lat.toFixed(6)}, ${ll.lon.toFixed(6)}`,t:'coördinaat',...ll}];
+ if(/goo\.gl|maps\.app/.test(q))throw new Error('Korte Google Maps-links bevatten geen coördinaten. Houd in Google Maps je vinger op de plek, kopieer de coördinaten die bovenin verschijnen en plak die hier.');
+ const r=await fetch('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=8&fl=weergavenaam,centroide_ll,type&q='+encodeURIComponent(q));const j=await r.json();
+ return j.response.docs.map(d=>{const m=String(d.centroide_ll).match(/POINT\((-?[\d.]+) (-?[\d.]+)\)/);return m?{n:d.weergavenaam,t:d.type,lon:+m[1],lat:+m[2]}:null}).filter(Boolean)}
+$('#btnGeo').onclick=()=>{const g=$('#geo');g.hidden=false;$('#geoSame').hidden=!(st.photo&&st.photo.geo);if(st.photo&&st.photo.geo)$('#geoY').value=st.photo.geo.layer;setTimeout(()=>$('#geoQ').focus(),50)};
+$('#geoX').onclick=()=>{$('#geo').hidden=true};
+$('#geoSame').onclick=async()=>{const g=st.photo.geo;$('#geo').hidden=true;await loadAerial(g.lat,g.lon,$('#geoY').value,true)};
+$('#geoF').addEventListener('submit',async e=>{e.preventDefault();const q=$('#geoQ').value.trim(),out=$('#geoR');if(!q)return;out.innerHTML='<p class="lbl">Zoeken…</p>';
+ try{const res=await geoSearch(q);out.innerHTML=res.length?'':'<p class="lbl">Niets gevonden. Probeer straat en plaats, of coördinaten.</p>';
+  res.forEach(r=>{const b=document.createElement('button');b.textContent=r.n;const sm=document.createElement('small');sm.textContent=r.t;b.appendChild(sm);b.onclick=async()=>{$('#geo').hidden=true;await loadAerial(r.lat,r.lon,$('#geoY').value,false)};out.appendChild(b)})}
+ catch(err){out.innerHTML='';const p=document.createElement('p');p.className='err';p.textContent=err&&err.message&&/coördinaten/.test(err.message)?err.message:'Zoeken lukt hier niet (geen verbinding met PDOK). In de versie binnen Claude kan dat niet; gebruik daar coördinaten of een eigen screenshot.';out.appendChild(p)}});
+
+/* ---------- aanwijzen, slepen, knijpen ---------- */
+let drag=null,pinch=null;const ptrs=new Map();
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){if(drag&&drag.kind==='pen'&&drag.pushed)st.strokes.pop();drag=null;const[a,b]=[...ptrs.values()];pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:st.view.z,w:toW(svgPt((a.x+b.x)/2,(a.y+b.y)/2))};return}
+ if(ptrs.size>2)return;
+ const sp=svgPt(e.clientX,e.clientY),p=toW(sp),hEl=e.target.closest&&e.target.closest('[data-h]'),hv=hEl?hEl.dataset.h:'';
+ const base={cx:e.clientX,cy:e.clientY,moved:false};
+ if(tool==='pen'){drag={...base,kind:'pen',s:{id:uid(),c:penC,w:(penC==='#ffffff'?6:4)*iz(),pts:[[p.x,p.y]]}};return}
+ if(tool==='arrow'){snap();const it={id:uid(),kind:'arrow',x:p.x,y:p.y,x2:p.x,y2:p.y,c:penC==='#ffffff'?'#15191f':penC,s:iz()};st.items.push(it);sel={t:'i',id:it.id};drag={...base,kind:'end',k:'p2',created:true};return}
+ if(tool==='cal'){drag={...base,kind:'cal',x1:p.x,y1:p.y,x2:p.x,y2:p.y};return}
+ if(tool==='text'){ask({t:'Tekst plaatsen',p:'Bijvoorbeeld een straatnaam of “stilstaande auto”.'}).then(r=>{if(r){snap();const it={id:uid(),kind:'text',text:r,x:p.x,y:p.y,r:0,s:iz()};st.items.push(it);sel={t:'i',id:it.id};setTool('move');renderSel();changed()}});return}
+ if(tool==='gum'){if(hv.startsWith('s:')){snap();st.strokes=st.strokes.filter(s=>s.id!==hv.slice(2));changed();return}if(hv.startsWith('i:')){snap();st.items=st.items.filter(s=>s.id!==hv.slice(2));sel=null;renderSel();changed();return}}
+ if(tool==='move'||tool==='gum'){
+  if(hv==='rot'&&sel){drag={...base,kind:'rot',undo:1};return}
+  if(hv==='p1'||hv==='p2'){drag={...base,kind:'end',k:hv,undo:1};return}
+  if(tool==='move'&&hv.startsWith('v:')){const[,id,w]=hv.split(':');const was=sel&&sel.t==='v'&&sel.id===id&&sel.w===w;sel={t:'v',id,w};const o=vById(id)[w];drag={...base,kind:'mv',dx:o.x-p.x,dy:o.y-p.y,undo:1};if(!was)renderSel();render();return}
+  if(tool==='move'&&hv.startsWith('i:')){const id=hv.slice(2),it=iById(id);const was=sel&&sel.id===id;sel={t:'i',id};drag={...base,kind:'mvi',p0:p,o:{...it},undo:1};if(!was)renderSel();render();return}
+ }
+ drag={...base,kind:'pan',sx:sp.x,sy:sp.y,px:st.view.px,py:st.view.py}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],z=Math.min(10,Math.max(.3,pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0)),m=svgPt((a.x+b.x)/2,(a.y+b.y)/2);st.view={z,px:m.x-pinch.w.x*z,py:m.y-pinch.w.y*z};later();return}
+ if(!drag)return;const sp=svgPt(e.clientX,e.clientY),p=toW(sp);
+ if(!drag.moved){if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<4)return;drag.moved=true;if(drag.undo)snap();if(drag.kind==='pen'){snap();st.strokes.push(drag.s);drag.pushed=true}}
+ const k=drag.kind;
+ if(k==='pen'){const l=drag.s.pts[drag.s.pts.length-1];if(Math.hypot(p.x-l[0],p.y-l[1])>2*iz())drag.s.pts.push([p.x,p.y])}
+ else if(k==='mv'){const o=vById(sel.id)[sel.w];o.x=p.x+drag.dx;o.y=p.y+drag.dy}
+ else if(k==='mvi'){const it=iById(sel.id),dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;it.x=drag.o.x+dx;it.y=drag.o.y+dy;if(it.kind==='arrow'){it.x2=drag.o.x2+dx;it.y2=drag.o.y2+dy}}
+ else if(k==='rot'){const o=vById(sel.id)[sel.w];o.r=Math.round((Math.atan2(p.x-o.x,-(p.y-o.y))*180/Math.PI+360)%360)}
+ else if(k==='end'){const it=iById(sel.id);if(drag.k==='p1'){it.x=p.x;it.y=p.y}else{it.x2=p.x;it.y2=p.y}}
+ else if(k==='cal'){drag.x2=p.x;drag.y2=p.y}
+ else if(k==='pan'){st.view.px=drag.px+(sp.x-drag.sx);st.view.py=drag.py+(sp.y-drag.sy);vw.setAttribute('transform',vt());Lu.innerHTML=ui();return}
+ later()});
+function endPtr(e){ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2){pinch=null;drag=null;saveDraft();render()}return}if(!drag)return;const d=drag;drag=null;
+ if(d.kind==='pan'&&!d.moved&&sel){sel=null;renderSel()}
+ if(d.kind==='end'&&d.created){const it=iById(sel.id);if(it&&Math.hypot(it.x2-it.x,it.y2-it.y)<15*iz()){st.items.pop();hist.pop();sel=null;renderSel()}}
+ if(d.kind==='cal'){const len=Math.hypot(d.x2-d.x1,d.y2-d.y1);render();if(len<20*iz())return;
+  ask({t:'Hoe lang is deze lijn in werkelijkheid?',p:'In meters. Kies een veelgebruikte maat of vul zelf in (gemeten ter plaatse of in de kaartviewer).',chips:['2,5','3,0','3,25','3,5','5,0','10'],num:1}).then(r=>{const m=parseFloat(String(r||'').replace(',','.'));if(!(m>0))return render();
+   snap();st.cal={mpp:m/(len/st.photo.k),m,x1:d.x1,y1:d.y1,x2:d.x2,y2:d.y2};tool='move';renderAll();saveDraft()});return}
+ if(d.kind==='rot')renderSel();
+ render();saveDraft()}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.1:1/1.1)},{passive:false});
+
+/* ---------- dialoog ---------- */
+function ask({t,p='',v='',chips=[],num=0,noInput=0}){return new Promise(res=>{const m=$('#modal'),i=$('#mI');$('#mT').textContent=t;$('#mP').textContent=p;$('#mP').hidden=!p;i.hidden=!!noInput;i.value=v;i.inputMode=num?'decimal':'text';
+ $('#mC').innerHTML=chips.map(c=>`<button data-c="${esc(c)}">${esc(c)} m</button>`).join('');m.hidden=false;if(!noInput)setTimeout(()=>i.focus(),50);
+ const done=r=>{m.hidden=true;$('#mOk').onclick=$('#mNo').onclick=$('#mC').onclick=i.onkeydown=null;res(r)};
+ $('#mOk').onclick=()=>done(noInput?'ok':i.value.trim()||null);$('#mNo').onclick=()=>done(null);$('#mC').onclick=e=>{const b=e.target.closest('[data-c]');if(b)done(b.dataset.c)};i.onkeydown=e=>{if(e.key==='Enter')$('#mOk').click()}})}
+
+/* ---------- stappen ---------- */
+function go(n){$$('.step').forEach((s,i)=>s.classList.toggle('on',i===n-1));$$('.steps button').forEach(b=>b.classList.toggle('on',+b.dataset.step===n));window.scrollTo(0,0);
+ if(n===1)renderAll();if(n===2)showForm();if(n===3)make()}
+$$('[data-step]').forEach(b=>b.onclick=()=>go(+b.dataset.step));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+function newDossier(){ask({t:'Nieuw dossier beginnen?',p:'De huidige schets, gegevens en handtekeningen worden van deze iPad gewist. Sla het document eerst op als dat nog niet is gebeurd.',noInput:1}).then(r=>{if(r===null)return;const door=st.form.door;st=blank();st.form.door=door;photoSrc=photoImg=null;hist=[];sel=null;pdf=null;tool='move';try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-foto')}catch(_){}saveDraft();go(1)})}
+$('#btnNew').onclick=newDossier;$('#btnNew2').onclick=newDossier;
+
+/* ---------- stap 2: formulier en handtekening ---------- */
+const DECL=()=>`Ik, ${st.form.naam||'(naam betrokkene)'}, verklaar dat deze schets naar mijn beste weten en herinnering de botspositie en de eindpositie van de betrokken voertuigen weergeeft. De schets is ${st.form.wie==='Door betrokkene zelf'?'door mij zelf gemaakt':'in mijn aanwezigheid en op mijn aanwijzing gemaakt'} en door mij gecontroleerd.`;
+const ckey=()=>JSON.stringify([core(),st.form,st.veh.map(v=>[v.plate,v.drv])]);
+function showForm(){$$('[data-f]').forEach(el=>el.value=st.form[el.dataset.f]??'');
+ $('#fVeh').innerHTML=['',...st.veh.map(v=>v.letter)].map(l=>`<option value="${esc(l)}">${l?'Voertuig '+esc(l):'n.v.t.'}</option>`).join('');$('#fVeh').value=st.form.voertuig||'';
+ $('#vehRows').innerHTML=st.veh.length?st.veh.map(v=>`<div class="vr" style="margin-bottom:10px"><span class="chip" style="--c:${v.color}">${esc(v.letter)}</span><input data-v="${v.id}:plate" placeholder="Kenteken / merk, type" value="${esc(v.plate)}"><input data-v="${v.id}:drv" placeholder="Bestuurder" value="${esc(v.drv)}"><small>${esc(VT[v.type].n)}, ${nl(v.L,1)} × ${nl(v.W,2)} m${v.e?` · verplaatsing ca. ${nl(Math.hypot(v.e.x-v.b.x,v.e.y-v.b.y)/S(),1)} m`:' · geen eindpositie aangegeven'}</small></div>`).join(''):'<p class="err" style="margin:0">Er staan nog geen voertuigen op de tekening.</p>';
+ $('#agree').checked=!!st.agree;$('#declTxt').textContent=DECL();checkSig();requestAnimationFrame(()=>{padP.size();padO.size()})}
+document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f,vv=e.target.dataset&&e.target.dataset.v;
+ if(f){st.form[f]=e.target.value;$('#declTxt').textContent=DECL()}
+ else if(vv){const[id,k]=vv.split(':'),v=vById(id);if(v)v[k]=e.target.value}else return;checkSig();saveDraft()});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f){st.form[e.target.dataset.f]=e.target.value;$('#declTxt').textContent=DECL();checkSig();saveDraft()}});
+$('#agree').onchange=e=>{st.agree=e.target.checked;saveDraft()};
+function checkSig(){const w=$('#sigWarn');if((st.sig.p||st.sig.o)&&st.sig.key&&st.sig.key!==ckey()){st.sig={p:null,o:null,pt:null,ot:null,key:null};st.agree=false;$('#agree').checked=false;padP.clear(1);padO.clear(1);w.hidden=false;w.textContent='Na het ondertekenen is de schets of zijn de gegevens gewijzigd. De handtekeningen zijn daarom gewist: laat opnieuw ondertekenen.';saveDraft()}}
+function pad(c,k){const x=c.getContext('2d');let on=false,l=null,m=null;
+ function size(){const r=c.getBoundingClientRect();if(!r.width)return;c.width=r.width*2;c.height=r.height*2;x.setTransform(2,0,0,2,0,0);x.lineCap=x.lineJoin='round';x.strokeStyle='#0b1a3a';x.lineWidth=2.6;if(st.sig[k])loadImg(st.sig[k]).then(i=>x.drawImage(i,0,0,r.width,r.height))}
+ const pt=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ c.addEventListener('pointerdown',e=>{on=true;try{c.setPointerCapture(e.pointerId)}catch(_){}l=m=pt(e);x.beginPath();x.arc(l.x,l.y,1.2,0,7);x.fillStyle='#0b1a3a';x.fill()});
+ c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e),mid={x:(l.x+p.x)/2,y:(l.y+p.y)/2};x.beginPath();x.moveTo(m.x,m.y);x.quadraticCurveTo(l.x,l.y,mid.x,mid.y);x.stroke();m=mid;l=p});
+ const up=()=>{if(!on)return;on=false;if(!st.sig.key)st.sig.key=ckey();st.sig[k]=c.toDataURL('image/png');st.sig[k+'t']=new Date().toISOString();$('#sigWarn').hidden=true;saveDraft()};
+ c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ return{size,clear(keep){x.clearRect(0,0,c.width,c.height);if(keep)return;st.sig[k]=null;st.sig[k+'t']=null;if(!st.sig.p&&!st.sig.o)st.sig.key=null;saveDraft()}}}
+const padP=pad($('#padP'),'p'),padO=pad($('#padO'),'o');
+$('#clrP').onclick=()=>padP.clear();$('#clrO').onclick=()=>padO.clear();
+window.addEventListener('resize',()=>{if($('#s2').classList.contains('on')){padP.size();padO.size()}});
+
+/* ---------- stap 3: document en PDF ---------- */
+const fmtDT=iso=>iso?new Date(iso).toLocaleString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const fmtD=d=>d?d.split('-').reverse().join('-'):'';
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(_){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0').repeat(2)}}
+async function sceneCanvas(){const c=document.createElement('canvas');c.width=2400;c.height=1600;const x=c.getContext('2d');x.fillStyle=st.tpl==='leeg'?'#fff':(st.tpl==='foto'?'#cfd3d8':'#dfe7d3');x.fillRect(0,0,2400,1600);
+ if(st.tpl==='foto'&&st.photo&&photoSrc){if(!photoImg)photoImg=await loadImg(photoSrc);const v=st.view,p=st.photo;x.setTransform(2*v.z,0,0,2*v.z,2*v.px,2*v.py);x.drawImage(photoImg,p.x,p.y,p.w*p.k,p.h*p.k);x.setTransform(1,0,0,1,0,0)}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="2400" height="1600"><g transform="${vt()}">${scene(true)}</g>${ui()}</svg>`;
+ x.drawImage(await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),0,0,2400,1600);return c}
+async function make(){const er=[];checkSig();
+ if(!st.veh.length)er.push('Zet minstens één voertuig op de tekening.');if(!st.form.naam.trim())er.push('Vul de naam van de betrokkene in.');if(!st.agree)er.push('Laat de betrokkene het akkoordvakje aanvinken.');if(!st.sig.p)er.push('De handtekening van de betrokkene ontbreekt.');
+ if(er.length){go(2);$('#err').innerHTML=er.map(esc).join('<br>');return}$('#err').textContent='';
+ $('#status').textContent='Document wordt gemaakt…';$('#pages').innerHTML='';pdf=null;
+ try{const km=(await sha(ckey()+st.sig.p+(st.sig.o||''))).slice(0,16).toUpperCase().match(/.{4}/g).join('-');
+  const pages=await compose(km);pages.forEach(p=>$('#pages').appendChild(p));
+  const jp=[];for(const p of pages){const b=await new Promise(r=>p.toBlob(r,'image/jpeg',.9));jp.push({bytes:new Uint8Array(await b.arrayBuffer()),w:p.width,h:p.height})}
+  pdf=makePdf(jp);const safe=s=>String(s||'').trim().replace(/[^\w\-]+/g,'_').replace(/_+/g,'_').slice(0,40);
+  pdfName=['Situatieschets',safe(st.form.dossier),safe(st.form.naam),new Date().toISOString().slice(0,10)].filter(Boolean).join('_')+'.pdf';
+  $('#status').textContent=`Klaar: ${pdfName} (kenmerk ${km}). Kies ‘PDF opslaan of mailen’ en daarna Mail in het deelmenu.`}
+ catch(err){$('#status').textContent='Het document kon niet worden gemaakt: '+(err&&err.message||err)}}
+async function compose(km){const K=1.5,PW=1240,PH=1754,pages=[];let c,x,y;const F='Helvetica,Arial,sans-serif',f=e=>{x.font=e+' '+F};
+ const newPage=()=>{c=document.createElement('canvas');c.width=PW*K;c.height=PH*K;x=c.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,PW,PH);pages.push(c);
+  x.fillStyle='#15191f';f('bold 34px');x.textAlign='left';x.fillText('Situatieschets aanrijding',60,72);f('17px');x.fillStyle='#5a636e';x.fillText('Botspositie en eindpositie volgens betrokkene',60,102);
+  x.textAlign='right';f('bold 17px');x.fillStyle='#15191f';x.fillText('Ongevallen Analyse Nederland',1180,68);f('16px');x.fillStyle='#5a636e';x.fillText('Dossier: '+(st.form.dossier||'—'),1180,94);x.textAlign='left';
+  x.fillStyle='#1f5fbf';x.fillRect(60,122,1120,3);y=160};
+ const need=n=>{if(y+n>PH-80)newPage()};
+ const wrap=(t,X,W,lh,font,col='#15191f')=>{for(const para of String(t).split('\n')){let line='';f(font);for(const w of para.split(/\s+/)){const tt=line?line+' '+w:w;if(x.measureText(tt).width>W&&line){need(lh);f(font);x.fillStyle=col;x.fillText(line,X,y);y+=lh;line=w}else line=tt}need(lh);f(font);x.fillStyle=col;x.fillText(line,X,y);y+=lh}};
+ newPage();
+ const sc=await sceneCanvas();x.drawImage(sc,60,y,1120,746.67);x.strokeStyle='#9aa3ad';x.lineWidth=1;x.strokeRect(60,y,1120,746.67);y+=780;
+ f('bold 18px');x.fillStyle='#15191f';x.fillText('Voertuigen',60,y);y+=30;
+ for(const v of st.veh){need(30);x.fillStyle=v.color;x.fillRect(60,y-16,20,20);f('bold 17px');x.fillStyle='#15191f';x.fillText(v.letter,90,y);
+  const parts=[VT[v.type].n+` (${nl(v.L,1)} × ${nl(v.W,2)} m)`,v.plate&&('kenteken/type: '+v.plate),v.drv&&('bestuurder: '+v.drv),v.e?('verplaatsing na botsing ca. '+nl(Math.hypot(v.e.x-v.b.x,v.e.y-v.b.y)/S(),1)+' m'):'geen eindpositie aangegeven'].filter(Boolean).join('  ·  ');
+  const y0=y;wrap(parts,118,1060,24,'16px');if(y===y0)y+=24;y+=4}
+ const mAcross=1200/(S()*st.view.z),cm=mAcross/(1120/PW*21);
+ y+=4;wrap(`Volle kleur = botspositie · gestippeld met ′ = eindpositie · rode ster = botspunt. ${st.tpl==='foto'?(st.cal?(st.cal.auto?`Ondergrond: luchtfoto PDOK / Beeldmateriaal Nederland (${layerName(st.photo.geo.layer)}, CC-BY 4.0), centrum ${st.photo.geo.lat.toFixed(5)}, ${st.photo.geo.lon.toFixed(5)}; schaal exact via georeferentie;`:`Ondergrond: luchtfoto${st.form.bron?' ('+st.form.bron+')':''}, schaal geijkt op ${nl(st.cal.m,1)} m;`)+` op A4 is 1 cm ≈ ${nl(cm,1)} m.`:'Ondergrond: luchtfoto, schaal niet geijkt (maten indicatief).'):`Ondergrond: standaard wegsituatie, schaal indicatief; op A4 is 1 cm ≈ ${nl(cm,1)} m.`}`,60,1120,22,'15px','#5a636e');
+ y+=18;need(40);f('bold 18px');x.fillStyle='#15191f';x.fillText('Gegevens',60,y);y+=30;
+ const rows=[['Datum en tijd ongeval',[fmtD(st.form.datum),st.form.tijd].filter(Boolean).join(', ')||'—'],['Locatie',st.form.locatie||'—'],['Betrokkene',st.form.naam],['Rol',st.form.rol+(st.form.voertuig?`, voertuig ${st.form.voertuig}`:'')],['Schets gemaakt',st.form.wie],['Opgemaakt door',st.form.door||'—']];
+ for(const[k,v]of rows){need(26);f('15px');x.fillStyle='#5a636e';x.fillText(k,60,y);const y0=y;wrap(v,300,880,24,'16px');if(y===y0)y+=24}
+ if(st.form.toel.trim()){y+=12;need(60);f('bold 18px');x.fillStyle='#15191f';x.fillText('Toelichting betrokkene',60,y);y+=28;wrap(st.form.toel,60,1120,24,'16px')}
+ y+=16;need(120);f('bold 18px');x.fillStyle='#15191f';x.fillText('Verklaring',60,y);y+=28;wrap(DECL(),60,1120,24,'16px');
+ y+=26;need(250);const sig=async(X,title,src,name,iso)=>{x.fillStyle='#5a636e';f('15px');x.fillText(title,X,y);x.strokeStyle='#c5ccd4';x.strokeRect(X,y+12,540,170);
+  if(src){const im=await loadImg(src),r=Math.min(536/im.width,166/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,X+2+(536-w)/2,y+14+(166-h)/2,w,h)}else{f('15px');x.fillStyle='#9aa3ad';x.fillText('niet ondertekend',X+16,y+100)}
+  x.fillStyle='#15191f';f('16px');x.fillText(name||'',X,y+208);x.fillStyle='#5a636e';f('14px');x.fillText(iso?'Ondertekend op '+fmtDT(iso):'',X,y+230)};
+ await sig(60,'Handtekening betrokkene',st.sig.p,st.form.naam,st.sig.pt);await sig(640,'Handtekening onderzoeker',st.sig.o,st.form.door,st.sig.ot);y+=250;
+ pages.forEach((p,i)=>{const g=p.getContext('2d');g.font='13px '+F;g.fillStyle='#5a636e';g.textAlign='left';g.fillText(`Kenmerk ${km}  ·  aangemaakt ${fmtDT(new Date().toISOString())}  ·  elke wijziging na ondertekening maakt de handtekening ongeldig`,60,PH-40);g.textAlign='right';g.fillText(`pagina ${i+1} van ${pages.length}`,1180,PH-40)});
+ return pages}
+function makePdf(js){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};
+ const obj=(id,body)=>{offs[id]=len;push(id+' 0 obj\n');typeof body==='string'?push(body):body();push('\nendobj\n')};
+ const W='595.28',H='841.89';push('%PDF-1.4\n');push(new Uint8Array([37,226,227,207,211,10]));
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${js.map((_,i)=>(3+i*3)+' 0 R').join(' ')}] /Count ${js.length} >>`);
+ js.forEach((j,i)=>{const p=3+i*3,im=p+1,ct=p+2,cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  obj(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`);
+  obj(im,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.bytes.length} >>\nstream\n`);push(j.bytes);push('\nendstream')});
+  obj(ct,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`)});
+ const n=3+js.length*3,xr=len;let t=`xref\n0 ${n}\n0000000000 65535 f \n`;for(let i=1;i<n;i++)t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ push(t+`trailer\n<< /Size ${n} /Root 1 0 R /Info << /Title (Situatieschets aanrijding) /Producer (OAN situatieschets) >> >>\nstartxref\n${xr}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'})}
+$('#btnSave').onclick=async()=>{const s=$('#status');if(!pdf){s.textContent='Het document is nog niet klaar.';return}
+ let top=false;try{top=window.top===window.self}catch(_){}
+ if(top&&navigator.canShare){try{const file=new File([pdf],pdfName,{type:'application/pdf'});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:pdfName});s.textContent='Gedeeld.';return}}catch(e){if(e&&e.name==='AbortError'){s.textContent='Delen geannuleerd.';return}}}
+ if(!dl&&window.claude&&window.claude.use){try{dl=await window.claude.use('downloads')}catch(_){}}
+ if(!dl){s.textContent='Opslaan kan in deze weergave niet. Open de schets in de Claude-app of op claude.ai.';return}
+ try{await dl.save({filename:pdfName,data:pdf});s.textContent=`PDF opgeslagen: ${pdfName}. Kies Mail in het deelmenu, of open het bestand in de app Bestanden en deel het daar via Mail.`}
+ catch(e){const c=e&&e.code;s.textContent=c==='declined'?'Opslaan geannuleerd.':c==='rate_limited'?'Er staat al een opslagvenster open. Probeer het zo opnieuw.':c==='host_unavailable'?'Deze app kan geen bestanden opslaan. Open de schets in Safari of op een computer.':'Opslaan lukte niet ('+(c||'onbekende fout')+').'}};
+
+/* ---------- start ---------- */
+loadDraft();
+if(st.tpl==='foto'&&!(st.photo&&photoSrc))st.tpl='kruis';
+if(photoSrc)loadImg(photoSrc).then(i=>photoImg=i).catch(()=>{});
+renderAll();
+const initDl=()=>{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})};initDl();setTimeout(()=>{if(!dl)initDl()},1500);
+}
+</script>
+</body>
+</html>
